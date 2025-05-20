@@ -195,72 +195,74 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
         isPeek && !isOpen ? 'transform translate-y-1 shadow-lg' : ''
       }`}
     >
-      <AccordionItem value={anchorName || title} className="border-none">
-        <CardHeader className="p-0">
-          <div className="flex items-center justify-between px-6 py-4">
-            <div className="flex items-center gap-2 flex-1">
-              {getContentTypeIcon(contentType)}
-              {isEditingTitle ? (
-                <input
-                  type="text"
-                  value={editedTitle}
-                  onChange={(e) => setEditedTitle(e.target.value)}
-                  onBlur={() => {
-                    onTitleChange?.(editedTitle);
-                    setIsEditingTitle(false);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
+      <Accordion type="single" collapsible value={isOpen ? (anchorName || title) : ""} onValueChange={() => onToggle()}>
+        <AccordionItem value={anchorName || title} className="border-none">
+          <CardHeader className="p-0">
+            <div className="flex items-center justify-between px-6 py-4">
+              <div className="flex items-center gap-2 flex-1">
+                {getContentTypeIcon(contentType)}
+                {isEditingTitle ? (
+                  <input
+                    type="text"
+                    value={editedTitle}
+                    onChange={(e) => setEditedTitle(e.target.value)}
+                    onBlur={() => {
                       onTitleChange?.(editedTitle);
                       setIsEditingTitle(false);
-                    } else if (e.key === 'Escape') {
-                      setEditedTitle(title);
-                      setIsEditingTitle(false);
-                    }
-                  }}
-                  className="flex-1 px-2 py-1 text-sm border rounded-md"
-                  autoFocus
-                />
-              ) : (
-                <AccordionTrigger className="hover:no-underline">
-                  <span className="text-left font-medium">{title}</span>
-                </AccordionTrigger>
-              )}
-            </div>
-            {editMode && (
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsEditingTitle(true);
-                  }}
-                >
-                  <Pencil1Icon className="h-4 w-4" />
-                </Button>
-                {onRemove && (
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        onTitleChange?.(editedTitle);
+                        setIsEditingTitle(false);
+                      } else if (e.key === 'Escape') {
+                        setEditedTitle(title);
+                        setIsEditingTitle(false);
+                      }
+                    }}
+                    className="flex-1 px-2 py-1 text-sm border rounded-md"
+                    autoFocus
+                  />
+                ) : (
+                  <AccordionTrigger className="hover:no-underline">
+                    <span className="text-left font-medium">{title}</span>
+                  </AccordionTrigger>
+                )}
+              </div>
+              {editMode && (
+                <div className="flex items-center gap-2">
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onRemove();
+                      setIsEditingTitle(true);
                     }}
                   >
-                    <TrashIcon className="h-4 w-4" />
+                    <Pencil1Icon className="h-4 w-4" />
                   </Button>
-                )}
-              </div>
-            )}
-          </div>
-        </CardHeader>
-        <AccordionContent>
-          <CardContent>
-            {editMode ? renderEditForm() : renderContentPreview()}
-          </CardContent>
-        </AccordionContent>
-      </AccordionItem>
+                  {onRemove && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemove();
+                      }}
+                    >
+                      <TrashIcon className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          </CardHeader>
+          <AccordionContent>
+            <CardContent>
+              {editMode ? renderEditForm() : renderContentPreview()}
+            </CardContent>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </Card>
   );
 };
