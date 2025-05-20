@@ -1,0 +1,114 @@
+.story-manager {
+  padding: 2rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.story-manager-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.create-button {
+  background-color: #3498db;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.create-button:hover {
+  background-color: #2980b9;
+}
+
+.create-story-form {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+}
+
+.create-story-form input {
+  width: 100%;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.create-story-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.create-story-actions button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.create-story-actions button:first-child {
+  background-color: #2ecc71;
+  color: white;
+}
+
+.create-story-actions button:last-child {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.story-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.story-item {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.story-info h3 {
+  margin: 0;
+  color: #2c3e50;
+}
+
+.story-info p {
+  margin: 0.5rem 0 0;
+  color: #7f8c8d;
+  font-size: 0.9rem;
+}
+
+.story-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.story-actions button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.story-actions button:first-child {
+  background-color: #3498db;
+  color: white;
+}
+
+.story-actions button:last-child {
+  background-color: #e74c3c;
+  color: white;
+}
