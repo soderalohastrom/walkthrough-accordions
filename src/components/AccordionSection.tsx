@@ -9,7 +9,14 @@ import { Card, CardContent, CardHeader } from './ui/card';
 import { Button } from './ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
-import { PencilIcon, TrashIcon, LinkIcon, ImageIcon, VideoIcon, FileTextIcon } from '@radix-ui/react-icons';
+import { 
+  Pencil1Icon, 
+  TrashIcon, 
+  Link1Icon, 
+  ImageIcon, 
+  VideoIcon, 
+  FileTextIcon 
+} from '@radix-ui/react-icons';
 import type { ContentType } from '../types/Story';
 
 interface AccordionSectionProps {
@@ -59,7 +66,7 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
       case 'text': return <FileTextIcon className="h-4 w-4" />;
       case 'image': return <ImageIcon className="h-4 w-4" />;
       case 'youtube': return <VideoIcon className="h-4 w-4" />;
-      case 'webpage': return <LinkIcon className="h-4 w-4" />;
+      case 'webpage': return <Link1Icon className="h-4 w-4" />;
     }
   };
 
@@ -132,7 +139,7 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
               </SelectItem>
               <SelectItem value="webpage">
                 <div className="flex items-center gap-2">
-                  <LinkIcon className="h-4 w-4" />
+                  <Link1Icon className="h-4 w-4" />
                   <span>Web Page</span>
                 </div>
               </SelectItem>
@@ -230,7 +237,7 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
                     setIsEditingTitle(true);
                   }}
                 >
-                  <PencilIcon className="h-4 w-4" />
+                  <Pencil1Icon className="h-4 w-4" />
                 </Button>
                 {onRemove && (
                   <Button
