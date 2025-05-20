@@ -36,14 +36,13 @@
   - Mobile-friendly content editing
 
 ## Recently Added
-- shadcn/ui component integration
-- Content validation and normalization utilities
-- Theme provider for light/dark mode support
-- Improved accordion styling with Cards
+- Complete shadcn/ui component integration
+- Card-based accordion items
+- Standard Tailwind CSS styling
+- Content type visual indicators with Radix icons
 - Enhanced content editor with better UI components
-- YouTube URL parser
-- Improved content type icons with Radix icons
-- Styling consistency with Tailwind CSS
+- CSS refactoring (removed custom CSS files)
+- Fixed build configuration for Vite and Tailwind
 
 ## Next Steps
 1. Accessibility Enhancement:
