@@ -63,7 +63,14 @@ const AccordionItem: React.FC<AccordionItemProps> = ({
   const titleInputRef = useRef<HTMLInputElement>(null);
   const itemRef = useRef<HTMLDivElement>(null);
   const contentEditorRef = useRef<HTMLDivElement>(null);
-  
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onToggle();
+    }
+  };
+
   // Reset states when props change
   useEffect(() => {
     setEditedTitle(title);
@@ -301,6 +308,11 @@ const AccordionItem: React.FC<AccordionItemProps> = ({
         isPeek && !isOpen ? 'transform translate-y-1 shadow-lg bg-gray-50' : ''
       } ${editMode ? 'border-blue-500' : ''}`}
       id={anchorName}
+      tabIndex={0}
+      role="button"
+      aria-expanded={isOpen}
+      aria-labelledby={`${anchorName}-header`}
+      onKeyDown={handleKeyDown}
     >
       <CardHeader className="px-4 py-3">
         <div className="flex justify-between items-center gap-2">
@@ -355,7 +367,7 @@ const AccordionItem: React.FC<AccordionItemProps> = ({
                   <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
                       {getContentTypeIcon(contentType)}
-                      <h3 className="text-base font-medium">{title}</h3>
+                      <h3 id={`${anchorName}-header`} className="text-base font-medium">{title}</h3>
                     </div>
                     <Button 
                       variant="ghost" 

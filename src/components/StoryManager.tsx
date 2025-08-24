@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import './StoryManager.css';
 import type { Story } from '../types/Story';
-import { useStorage } from '../services/storage/StorageContext'; // Updated import path
+import { useStorage } from '../services/storage/StorageContext';
+import { Button } from './ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Input } from './ui/input';
+import { PlusIcon, EyeOpenIcon, TrashIcon } from '@radix-ui/react-icons';
 
 interface StoryManagerProps {
   onSelectStory: (storyId: string | null) => void;
@@ -42,50 +45,115 @@ const StoryManager = ({ onSelectStory }: StoryManagerProps) => {
     }
   };
 
-  if (loading) return <p>Loading stories...</p>;
-  if (error) return <p>Error loading stories: {error.message}</p>;
+  if (loading) return (
+    <div className="flex items-center justify-center min-h-[400px]">
+      <p className="text-muted-foreground">Loading stories...</p>
+    </div>
+  );
+  
+  if (error) return (
+    <div className="flex items-center justify-center min-h-[400px]">
+      <p className="text-destructive">Error loading stories: {error.message}</p>
+    </div>
+  );
 
   return (
-    <div className="story-manager">
-      <div className="story-manager-header">
-        <h2>Story Collection</h2>
-        <button 
-          className="create-button"
-          onClick={() => setIsCreating(true)}
-        >
-          Create New Story
-        </button>
-      </div>
+    <div className="max-w-4xl mx-auto p-4 md:p-6">
+      <Card className="mb-6">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-2xl font-bold">Story Collection</CardTitle>
+          <Button 
+            onClick={() => setIsCreating(true)}
+            className="bg-blue-600 hover:bg-blue-700"
+          >
+            <PlusIcon className="mr-2 h-4 w-4" />
+            Create New Story
+          </Button>
+        </CardHeader>
+      </Card>
 
       {isCreating && (
-        <div className="create-story-form">
-          <input
-            type="text"
-            value={newStoryTitle}
-            onChange={(e) => setNewStoryTitle(e.target.value)}
-            placeholder="Enter story title..."
-          />
-          <div className="create-story-actions">
-            <button onClick={handleCreateStory}>Create</button>
-            <button onClick={() => setIsCreating(false)}>Cancel</button>
-          </div>
-        </div>
+        <Card className="mb-6 bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800">
+          <CardHeader>
+            <CardTitle className="text-lg">Create New Story</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Input
+              type="text"
+              value={newStoryTitle}
+              onChange={(e) => setNewStoryTitle(e.target.value)}
+              placeholder="Enter story title..."
+              className="text-base"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleCreateStory();
+                if (e.key === 'Escape') setIsCreating(false);
+              }}
+              autoFocus
+            />
+            <div className="flex gap-2">
+              <Button onClick={handleCreateStory} disabled={!newStoryTitle.trim()}>
+                Create Story
+              </Button>
+              <Button variant="outline" onClick={() => setIsCreating(false)}>
+                Cancel
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
-      <div className="story-list">
-        {(stories || []).map(story => ( // Use stories from context, ensure it's an array
-          <div key={story.id} className="story-item">
-            <div className="story-info">
-              <h3>{story.title}</h3>
-              <p>Last updated: {new Date(story.lastUpdated).toLocaleDateString()}</p> 
-            </div>
-            <div className="story-actions">
-              <button onClick={() => onSelectStory(story.id)}>View</button>
-              <button onClick={() => handleDeleteStory(story.id)}>Delete</button>
-            </div>
-          </div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {(stories || []).map(story => (
+          <Card key={story.id} className="hover:shadow-md transition-shadow">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg leading-tight">{story.title}</CardTitle>
+              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                <span>{story.sections.length} section{story.sections.length !== 1 ? 's' : ''}</span>
+                <span>Updated {new Date(story.lastUpdated).toLocaleDateString()}</span>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => onSelectStory(story.id)}
+                  className="flex-1"
+                >
+                  <EyeOpenIcon className="mr-2 h-4 w-4" />
+                  View
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => handleDeleteStory(story.id)}
+                  className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
+                >
+                  <TrashIcon className="h-4 w-4" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
+
+      {stories.length === 0 && !isCreating && (
+        <Card className="text-center py-12">
+          <CardContent>
+            <div className="mx-auto w-12 h-12 bg-muted rounded-full flex items-center justify-center mb-4">
+              <PlusIcon className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <h3 className="text-lg font-semibold mb-2">No stories yet</h3>
+            <p className="text-muted-foreground mb-4 max-w-sm mx-auto">
+              Get started by creating your first story to organize your documentation and walkthroughs.
+            </p>
+            <Button onClick={() => setIsCreating(true)} className="bg-blue-600 hover:bg-blue-700">
+              <PlusIcon className="mr-2 h-4 w-4" />
+              Create Your First Story
+            </Button>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };

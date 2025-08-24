@@ -18,6 +18,7 @@ import {
   FileTextIcon 
 } from '@radix-ui/react-icons';
 import type { ContentType } from '../types/Story';
+import MarkdownRenderer from './MarkdownRenderer';
 
 interface AccordionSectionProps {
   title: string;
@@ -26,6 +27,7 @@ interface AccordionSectionProps {
   anchorName?: string;
   isOpen: boolean;
   isPeek: boolean;
+  isFocused?: boolean;
   editMode?: boolean;
   onToggle: () => void;
   onTitleChange?: (newTitle: string) => void;
@@ -41,6 +43,7 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
   anchorName,
   isOpen,
   isPeek,
+  isFocused = false,
   editMode = false,
   onToggle,
   onTitleChange,
@@ -74,7 +77,7 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
     if (!editMode) {
       switch (contentType) {
         case 'text':
-          return <p className="text-sm text-muted-foreground">{content}</p>;
+          return <MarkdownRenderer content={content} />;
         case 'image':
           return (
             <div className="relative w-full aspect-video bg-muted rounded-lg overflow-hidden">
@@ -106,6 +109,28 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
       }
     }
     return null;
+  };
+
+  const renderPeekPreview = () => {
+    if (!isPeek || isOpen || !content) return null;
+    
+    // Get first 2-3 lines of content for peek preview
+    const getPreviewText = () => {
+      if (contentType === 'text') {
+        const lines = content.split('\n').filter(line => line.trim());
+        const previewLines = lines.slice(0, 2);
+        return previewLines.join(' ').substring(0, 120) + (content.length > 120 ? '...' : '');
+      }
+      return `${contentType.charAt(0).toUpperCase() + contentType.slice(1)} content available`;
+    };
+
+    return (
+      <div className="px-4 md:px-6 py-2 border-t border-border/50 bg-muted/30 transition-all duration-200">
+        <p className="text-xs text-muted-foreground italic">
+          {getPreviewText()}
+        </p>
+      </div>
+    );
   };
 
   const renderEditForm = () => {
@@ -148,13 +173,21 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
         </div>
 
         {contentType === 'text' ? (
-          <Textarea
-            value={editedContent}
-            onChange={(e) => setEditedContent(e.target.value)}
-            onBlur={() => onContentChange?.(editedContent)}
-            placeholder="Enter your content here..."
-            className="min-h-[200px]"
-          />
+          <div className="space-y-3">
+            <Textarea
+              value={editedContent}
+              onChange={(e) => setEditedContent(e.target.value)}
+              onBlur={() => onContentChange?.(editedContent)}
+              placeholder="Enter your content here (Markdown supported)..."
+              className="min-h-[200px] font-mono text-sm"
+            />
+            {editedContent && (
+              <div className="border rounded-md p-3 bg-muted/10">
+                <div className="text-xs text-muted-foreground mb-2 font-medium">Preview:</div>
+                <MarkdownRenderer content={editedContent} />
+              </div>
+            )}
+          </div>
         ) : (
           <div className="space-y-2">
             <input
@@ -192,13 +225,17 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
   return (
     <Card
       className={`mb-4 transition-all duration-300 ${
-        isPeek && !isOpen ? 'transform translate-y-1 shadow-lg' : ''
+        isPeek && !isOpen ? 'transform scale-[1.02] shadow-lg ring-2 ring-primary/20 bg-accent/5' : ''
+      } ${isOpen ? 'shadow-md' : 'hover:shadow-sm'} ${
+        isFocused ? 'ring-2 ring-blue-500/50 bg-blue-50/50 dark:bg-blue-950/20' : ''
+      } ${
+        editMode ? 'border-2 border-dashed border-orange-300 dark:border-orange-700 bg-orange-50/5 dark:bg-orange-950/10' : ''
       }`}
     >
       <Accordion type="single" collapsible value={isOpen ? (anchorName || title) : ""} onValueChange={() => onToggle()}>
         <AccordionItem value={anchorName || title} className="border-none">
           <CardHeader className="p-0">
-            <div className="flex items-center justify-between px-6 py-4">
+            <div className="flex items-center justify-between px-4 md:px-6 py-4">
               <div className="flex items-center gap-2 flex-1">
                 {getContentTypeIcon(contentType)}
                 {isEditingTitle ? (
@@ -256,6 +293,7 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
               )}
             </div>
           </CardHeader>
+          {renderPeekPreview()}
           <AccordionContent>
             <CardContent>
               {editMode ? renderEditForm() : renderContentPreview()}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { Story } from '../types/Story';
 import AccordionSection from './AccordionSection';
 import { Button } from './ui/button';
@@ -14,28 +14,85 @@ const StoryView: React.FC<StoryViewProps> = ({ story, onUpdate }) => {
   const [editMode, setEditMode] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [peekSection, setPeekSection] = useState<string | null>(null);
+  const [focusedSectionIndex, setFocusedSectionIndex] = useState<number>(0);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Handle scroll for peek effect
+  // Handle scroll for peek effect with improved detection
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const container = e.currentTarget;
     const sections = container.getElementsByClassName('accordion-section');
     const containerRect = container.getBoundingClientRect();
-    const containerCenter = containerRect.top + containerRect.height / 2;
+    const viewportCenter = containerRect.top + containerRect.height / 2;
+    const viewportThreshold = containerRect.height * 0.3; // 30% of viewport
 
-    let closestSection: Element | null = null;
+    let peekCandidate: Element | null = null;
     let minDistance = Infinity;
 
     Array.from(sections).forEach((section) => {
       const rect = section.getBoundingClientRect();
-      const distance = Math.abs(rect.top + rect.height / 2 - containerCenter);
-      if (distance < minDistance && section.id !== activeSection) {
-        minDistance = distance;
-        closestSection = section;
+      const sectionCenter = rect.top + rect.height / 2;
+      const distance = Math.abs(sectionCenter - viewportCenter);
+      
+      // Only consider sections that are closed and partially visible
+      if (section.id !== activeSection && 
+          rect.top < containerRect.bottom - 50 && 
+          rect.bottom > containerRect.top + 50 &&
+          distance < viewportThreshold) {
+        if (distance < minDistance) {
+          minDistance = distance;
+          peekCandidate = section;
+        }
       }
     });
 
-    setPeekSection(closestSection?.id || null);
+    setPeekSection(peekCandidate?.id || null);
   };
+
+  // Keyboard navigation
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (editMode) return; // Don't handle keyboard nav in edit mode
+
+    switch (e.key) {
+      case 'ArrowDown':
+      case 'j':
+        e.preventDefault();
+        setFocusedSectionIndex(prev => 
+          Math.min(prev + 1, story.sections.length - 1)
+        );
+        break;
+      case 'ArrowUp':
+      case 'k':
+        e.preventDefault();
+        setFocusedSectionIndex(prev => Math.max(prev - 1, 0));
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        if (story.sections[focusedSectionIndex]) {
+          const sectionId = story.sections[focusedSectionIndex].id;
+          setActiveSection(activeSection === sectionId ? null : sectionId);
+        }
+        break;
+      case 'Escape':
+        setActiveSection(null);
+        break;
+    }
+  };
+
+  // Scroll focused section into view
+  useEffect(() => {
+    if (containerRef.current && story.sections[focusedSectionIndex]) {
+      const sectionElement = containerRef.current.querySelector(
+        `#${story.sections[focusedSectionIndex].id}`
+      );
+      if (sectionElement) {
+        sectionElement.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center' 
+        });
+      }
+    }
+  }, [focusedSectionIndex, story.sections]);
 
   const handleAddSection = () => {
     const newSection = {
@@ -53,22 +110,38 @@ const StoryView: React.FC<StoryViewProps> = ({ story, onUpdate }) => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <Card className="mb-6">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-2xl font-bold">{story.title}</CardTitle>
-          <div className="flex items-center gap-2">
+    <div className="max-w-4xl mx-auto p-4 md:p-6">
+      <Card className={`mb-6 transition-all duration-300 ${
+        editMode ? 'ring-2 ring-orange-500/50 bg-orange-50/10 dark:bg-orange-950/20' : 'bg-card'
+      }`}>
+        <CardHeader className="flex flex-col md:flex-row md:items-center justify-between space-y-2 md:space-y-0 pb-2">
+          <div className="flex items-center gap-3">
+            <CardTitle className="text-xl md:text-2xl font-bold">{story.title}</CardTitle>
+            {editMode && (
+              <div className="flex items-center gap-2 px-3 py-1 bg-orange-100 dark:bg-orange-900/30 rounded-full">
+                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
+                <span className="text-xs font-medium text-orange-700 dark:text-orange-300">EDITING</span>
+              </div>
+            )}
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
             <Button
               variant={editMode ? "secondary" : "outline"}
               onClick={() => setEditMode(!editMode)}
+              className={editMode ? "bg-orange-200 hover:bg-orange-300 text-orange-900 dark:bg-orange-800 dark:hover:bg-orange-700 dark:text-orange-100" : ""}
             >
-              {editMode ? "Done Editing" : "Edit Story"}
+              {editMode ? "✓ Done Editing" : "✏️ Edit Story"}
             </Button>
             {editMode && (
-              <Button onClick={handleAddSection}>
+              <Button onClick={handleAddSection} className="bg-green-600 hover:bg-green-700">
                 <PlusIcon className="mr-2 h-4 w-4" />
                 Add Section
               </Button>
+            )}
+            {!editMode && (
+              <div className="text-xs text-muted-foreground hidden md:block bg-muted/50 px-2 py-1 rounded">
+                Press ↑/↓ or j/k to navigate, Enter/Space to toggle, Esc to close
+              </div>
             )}
           </div>
         </CardHeader>
@@ -80,11 +153,14 @@ const StoryView: React.FC<StoryViewProps> = ({ story, onUpdate }) => {
       </Card>
 
       <div 
-        className="space-y-4 relative"
+        ref={containerRef}
+        className="space-y-4 relative focus:outline-none"
         onScroll={handleScroll}
+        onKeyDown={handleKeyDown}
+        tabIndex={0}
         style={{ perspective: '1000px' }}
       >
-        {story.sections.map((section) => (
+        {story.sections.map((section, index) => (
           <div
             key={section.id}
             id={section.id}
@@ -97,6 +173,7 @@ const StoryView: React.FC<StoryViewProps> = ({ story, onUpdate }) => {
               anchorName={section.id}
               isOpen={activeSection === section.id}
               isPeek={peekSection === section.id}
+              isFocused={focusedSectionIndex === index}
               editMode={editMode}
               onToggle={() => setActiveSection(
                 activeSection === section.id ? null : section.id
